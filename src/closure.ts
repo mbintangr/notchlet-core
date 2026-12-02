@@ -645,7 +645,9 @@ async function assess(root: string, change: Change, artifactContents: Record<str
   for (const check of change.checks) {
     if (facets.current.includes(check.id)) continue;
     const facet = facets.checks.find(item => item.checkId === check.id);
-    add('acceptance_not_current', `Required check ${check.id} is ${facet?.status ?? 'missing'}; only current passed evidence closes a change.`, `notchlet verify ${change.id} --check ${check.id} --record`, tool('notchlet_verify', { changeId: change.id, checkIds: [check.id], record: true }));
+    if (!options.acceptArtifactBasis) {
+      add('acceptance_not_current', `Required check ${check.id} is ${facet?.status ?? 'missing'}; only current passed evidence closes a change.`, `notchlet verify ${change.id} --check ${check.id} --record`, tool('notchlet_verify', { changeId: change.id, checkIds: [check.id], record: true }));
+    }
   }
 
   const coverage = coverageReport(change, coverageEvidence);
@@ -689,9 +691,9 @@ async function assess(root: string, change: Change, artifactContents: Record<str
   };
 }
 
-export async function previewCapabilityClose(root: string, changeId: string, artifactContents: Record<string, string> = {}): Promise<CapabilityPreview> {
+export async function previewCapabilityClose(root: string, changeId: string, artifactContents: Record<string, string> = {}, options: { acceptArtifactBasis?: boolean } = {}): Promise<CapabilityPreview> {
   const location = await resolveChangeLocation(root, validateChangeId(changeId), { scope: 'active' });
-  return assess(root, await readChange(root, location.relativePath), artifactContents, location.relativePath);
+  return assess(root, await readChange(root, location.relativePath), artifactContents, location.relativePath, options);
 }
 
 async function readJournal(file: string): Promise<CloseJournal | null> {
