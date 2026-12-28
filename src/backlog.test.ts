@@ -105,3 +105,9 @@ test('link invariants hold for both schema versions', () => {
   assert.equal(codeOf(() => parseBacklogSidecar({ ...v1(), platform: { ...v1().platform, key: 'nope' } })), 'invalid_schema');
   assert.equal(parseBacklogSidecar({ ...v1(), schemaVersion: 2, platform: { ...v1().platform, parentItemId: null } }).platform.parentItemId, null);
 });
+
+test('legacy platform.itemType is accepted and ignored on read', () => {
+  const parsed = parseBacklogSidecar({ ...v1(), schemaVersion: 2, platform: { ...v1().platform, itemType: 'EPIC' } });
+  assert.equal(parsed.node.itemType, 'STORY');
+  assert.equal('itemType' in parsed.platform, false);
+});

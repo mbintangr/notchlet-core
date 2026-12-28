@@ -181,7 +181,7 @@ export function parseBacklogSidecar(input: unknown): BacklogSidecar {
   if (!record(input.platform)) schemaError('backlog.platform must be an object.');
   const platformKeys = ['productId', 'itemId', 'key', 'parentItemId', 'remoteStatus', 'remoteUpdatedAt'];
   const platformExtended = ['remoteTitle', 'remoteDescriptionSha256', 'descriptionRevision', 'priorityLevel', 'storyPoints', 'startDate', 'dueDate'];
-  exactKeys(input.platform, version === 2 ? [...platformKeys, ...platformExtended] : platformKeys, [], 'backlog.platform');
+  exactKeys(input.platform, [...(version === 2 ? [...platformKeys, ...platformExtended] : platformKeys), 'itemType'], [], 'backlog.platform');
   const platform: BacklogPlatformDetails = {
     ...(optionalString(input.platform, 'productId', 'backlog.platform') === undefined ? {} : { productId: optionalString(input.platform, 'productId', 'backlog.platform') }),
     ...(optionalInteger(input.platform, 'itemId', 'backlog.platform') === undefined ? {} : { itemId: optionalInteger(input.platform, 'itemId', 'backlog.platform') }),
